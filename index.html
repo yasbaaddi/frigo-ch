@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="Frigo Chef"/>
+<meta name="theme-color" content="#0f172a"/>
+<link rel="apple-touch-icon" href="icon.png"/>
+<link rel="manifest" href="manifest.json"/>
+<title>🧊 Frigo Chef</title>
+<style>
+:root{
+--bg:#f0f4f8;--bg2:#fff;--bg3:#f8fafc;
+--text:#0f172a;--text2:#334155;--muted:#64748b;
+--line:#e2e8f0;
+--red:#ef4444;--red2:#dc2626;--red-soft:#fef2f2;
+--green:#22c55e;--green2:#16a34a;--green-soft:#f0fdf4;
+--yellow:#eab308;--yellow2:#ca8a04;--yellow-soft:#fefce8;
+--blue:#3b82f6;--blue2:#2563eb;--blue-soft:#eff6ff;
+--shadow:0 4px 20px rgba(0,0,0,.06);--radius:16px;
+}
+[data-theme="dark"]{
+--bg:#0f172a;--bg2:#1e293b;--bg3:#1a2332;
+--text:#f1f5f9;--text2:#cbd5e1;--muted:#94a3b8;
+--line:#334155;
+--red-soft:#3b1a1a;--green-soft:#1a2e1a;--yellow-soft:#2e2a1a;--blue-soft:#1a2240;
+--shadow:0 4px 20px rgba(0,0,0,.3);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);transition:background .3s,color .3s;padding-bottom:40px}
+
+.topbar{position:sticky;top:0;z-index:999;background:linear-gradient(135deg,#0f172a,#1e293b);color:#fff;padding:12px 16px;box-shadow:0 4px 24px rgba(0,0,0,.3)}
+.topbar-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:8px}
+.topbar-head h2{font-size:16px;display:flex;align-items:center;gap:6px}
+.topbar-actions{display:flex;gap:8px;flex-wrap:wrap}
+.tbtn{border:none;border-radius:999px;padding:7px 12px;cursor:pointer;font-size:12px;font-weight:700;display:flex;align-items:center;gap:4px;transition:.2s}
+.tbtn-theme{background:rgba(255,255,255,.12);color:#fff}
+.tbtn-clear{background:#ef4444;color:#fff}
+.chips-area{display:flex;flex-wrap:wrap;gap:6px;max-height:90px;overflow-y:auto;padding:4px 0}
+.chip{display:inline-flex;align-items:center;gap:4px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600}
+.chip-qty{background:#38bdf8;color:#0f172a;border-radius:999px;min-width:18px;height:18px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800}
+.chip-x{cursor:pointer;opacity:.7;font-size:11px}
+.chips-empty{color:#94a3b8;font-size:12px}
+
+header{background:linear-gradient(135deg,var(--red),var(--yellow),var(--green));color:#fff;padding:20px 16px;text-align:center}
+header h1{font-size:24px;margin-bottom:4px}
+header p{opacity:.95;font-size:13px;line-height:1.7}
+
+.app{max-width:900px;margin:16px auto;padding:0 12px;display:flex;flex-direction:column;gap:16px}
+.panel{background:var(--bg2);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);transition:background .3s,border .3s}
+
+.search-row{display:grid;grid-template-columns:1fr auto;gap:8px;margin-bottom:12px}
+.sinput{border:2px solid var(--line);background:var(--bg3);color:var(--text);border-radius:12px;padding:10px 12px;font-size:14px;width:100%;outline:none}
+.sinput:focus{border-color:var(--blue)}
+.clear-btn{border:none;background:var(--red);color:#fff;padding:10px 14px;border-radius:12px;cursor:pointer;font-weight:700;font-size:13px}
+
+.shelf{border:2px solid var(--line);border-radius:14px;margin-bottom:10px;overflow:hidden;background:var(--bg3);transition:border-color .3s}
+.shelf.open{border-color:var(--green)}
+.shelf-header{display:flex;align-items:center;gap:8px;padding:12px 14px;cursor:pointer;font-size:15px;font-weight:800;color:var(--text);user-select:none}
+.shelf-header:active{background:var(--blue-soft)}
+.shelf-header .arrow{margin-right:auto;font-size:18px;transition:transform .3s;color:var(--muted)}
+.shelf.open .arrow{transform:rotate(180deg)}
+.shelf-header .count{background:var(--green);color:#fff;border-radius:999px;min-width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800}
+.shelf-body{max-height:0;overflow:hidden;transition:max-height .35s ease;padding:0 12px}
+.shelf.open .shelf-body{max-height:3000px;padding:0 12px 12px}
+
+.ing-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px}
+.ing-card{background:var(--bg2);border:2px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center;transition:.2s;position:relative}
+.ing-card.active{border-color:var(--green);background:var(--green-soft)}
+.ing-card .ic{font-size:30px;display:flex;align-items:center;justify-content:center;height:36px;margin-bottom:2px}
+.ing-card .ic svg{width:30px;height:30px}
+.ing-card .nm{font-weight:700;font-size:11px;color:var(--text);margin-bottom:6px;line-height:1.3}
+.qc{display:flex;align-items:center;justify-content:center;gap:4px}
+.qb{width:28px;height:28px;border:none;border-radius:999px;cursor:pointer;font-size:16px;font-weight:800;color:#fff;display:flex;align-items:center;justify-content:center}
+.qb:active{transform:scale(.88)}
+.qb-m{background:var(--red)}.qb-p{background:var(--green)}
+.qd{min-width:26px;text-align:center;font-weight:900;font-size:14px;background:var(--bg3);border-radius:8px;padding:3px 6px;color:var(--text)}
+.ing-card .cbadge{position:absolute;top:4px;left:4px;background:var(--green);color:#fff;border-radius:999px;width:16px;height:16px;display:flex;align-items:center;justify-content:center;font-size:9px}
+
+.rhead{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+.rhead h2{font-size:20px}
+.fsel{border:2px solid var(--line);background:var(--bg3);color:var(--text);border-radius:12px;padding:9px 12px;font-size:13px;min-width:180px;outline:none}
+.rinfo{border-radius:12px;padding:10px 14px;font-size:13px;margin-bottom:12px;display:flex;align-items:center;gap:6px;background:var(--blue-soft);color:var(--blue2);border:1px solid var(--line)}
+.rgrid{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:700px){.rgrid{grid-template-columns:repeat(2,1fr)}}
+
+.rcard{border:1px solid var(--line);border-radius:16px;padding:16px;background:var(--bg2);box-shadow:var(--shadow);transition:.2s;display:flex;flex-direction:column}
+.rcard-name{font-size:17px;font-weight:800;color:var(--text);margin-bottom:4px}
+.rbadges{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}
+.rb{display:inline-flex;align-items:center;gap:3px;padding:3px 8px;border-radius:999px;font-size:10px;font-weight:700}
+.rb-r{background:var(--red-soft);color:var(--red2)}
+.rb-g{background:var(--green-soft);color:var(--green2)}
+.rb-y{background:var(--yellow-soft);color:var(--yellow2)}
+.rb-b{background:var(--blue-soft);color:var(--blue2)}
+.mpct{font-size:13px;font-weight:800;margin-bottom:4px}
+.bar{width:100%;height:8px;background:var(--bg3);border-radius:999px;overflow:hidden;margin-bottom:10px}
+.bfill{height:100%;border-radius:999px;transition:.4s}
+.ilist{font-size:12px;line-height:1.9;margin-bottom:12px;flex-grow:1}
+.ihas{color:var(--green2)}.imiss{color:var(--red2)}
+.ckbtn{width:100%;border:none;border-radius:12px;padding:12px;font-weight:800;font-size:13px;cursor:pointer;transition:.2s;display:flex;align-items:center;justify-content:center;gap:6px}
+.ckbtn.rdy{background:linear-gradient(135deg,var(--green),var(--green2));color:#fff}
+.ckbtn.nrdy{background:var(--bg3);color:var(--muted);cursor:not-allowed}
+.empty-s{border:2px dashed var(--line);background:var(--bg3);border-radius:16px;padding:40px 20px;text-align:center;color:var(--muted);grid-column:1/-1;line-height:2;font-size:14px}
+.empty-s .big{font-size:48px;display:block;margin-bottom:10px}
+
+.install-banner{display:none;background:var(--blue-soft);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:12px;text-align:center;font-size:13px;line-height:1.8;color:var(--text)}
+.install-banner strong{color:var(--blue2)}
+</style>
+</head>
+<body>
+
+<div class="install-banner" id="install-banner">
+📲 باش تنصب التطبيق على iPhone:<br>
+اضغط على <strong>⬆️ مشاركة (Share)</strong> من الأسفل<br>
+ثم اختار <strong>"إضافة إلى الشاشة الرئيسية"</strong>
+</div>
+
+<div class="topbar">
+<div class="topbar-head">
+<h2>🧊 الثلاجة ديالي</h2>
+<div class="topbar-actions">
+<button class="tbtn tbtn-theme" onclick="toggleTheme()" id="theme-btn">🌙 ليلي</button>
+<button class="tbtn tbtn-clear" onclick="clearAll()">🗑️ تفريغ</button>
+</div>
+</div>
+<div class="chips-area" id="chips"><span class="chips-empty">الثلاجة خاوية 👇</span></div>
+</div>
+
+<header>
+<h1>🧊 Frigo Chef</h1>
+<p>دخل شنو عندك فالثلاجة، وغادي نقترحو عليك أطباق مناسبة.<br>ملي تطيب، المقادير كتنقص أوتوماتيك.</p>
+</header>
+
+<div class="app">
+<div class="panel">
+<h2 style="margin-bottom:6px">❄️ المكونات</h2>
+<div class="search-row">
+<input class="sinput" type="text" id="search" placeholder="🔎 قلب..." oninput="render()"/>
+<button class="clear-btn" onclick="clearAll()">🗑️</button>
+</div>
+<div id="shelves"></div>
+</div>
+
+<div class="panel">
+<div class="rhead">
+<h2>🔥 الأطباق</h2>
+<select class="fsel" id="filter" onchange="showRecipes()">
+<option value="all">🌍 الكل</option>
+<option value="عربي">🕌 عربي</option>
+<option value="المغرب">🇲🇦 المغرب</option>
+<option value="المغرب العربي">🌙 مغرب عربي</option>
+<option value="مصر">🇪🇬 مصر</option>
+<option value="الشام">🇱🇧 الشام</option>
+<option value="الخليج">🏜️ الخليج</option>
+<option value="عالمي">🍕 عالمي</option>
+</select>
+</div>
+<div class="rinfo" id="rinfo">ℹ️ زيد مكونات باش يبانو الأطباق</div>
+<div class="rgrid" id="rgrid">
+<div class="empty-s"><span class="big">🍳</span>دخل المكونات<br><strong>🐔 🥚 🍅 🥩</strong></div>
+</div>
+</div>
+</div>
+
+<script>
+const SVG={
+greenBeans:`<svg viewBox="0 0 64 64"><path d="M12 52c0 0 8-20 20-30s24-12 24-12" stroke="#16a34a" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M8 48c0 0 10-18 22-28s22-12 22-12" stroke="#22c55e" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`,
+whiteBeans:`<svg viewBox="0 0 64 64"><ellipse cx="22" cy="32" rx="12" ry="16" fill="#fef3c7" stroke="#d97706" stroke-width="2"/><ellipse cx="42" cy="32" rx="12" ry="16" fill="#fef3c7" stroke="#d97706" stroke-width="2"/></svg>`,
+bulgur:`<svg viewBox="0 0 64 64"><ellipse cx="32" cy="36" rx="24" ry="16" fill="#d97706"/><ellipse cx="32" cy="32" rx="24" ry="16" fill="#f59e0b"/><ellipse cx="32" cy="28" rx="18" ry="10" fill="#fbbf24"/></svg>`,
+bastila:`<svg viewBox="0 0 64 64"><rect x="8" y="16" width="48" height="32" rx="4" fill="#fef3c7" stroke="#d97706" stroke-width="2"/><rect x="12" y="20" width="40" height="24" rx="2" fill="#fde68a"/></svg>`,
+trotters:`<svg viewBox="0 0 64 64"><ellipse cx="32" cy="20" rx="14" ry="10" fill="#fbbf24"/><rect x="22" y="28" width="7" height="16" rx="3" fill="#f59e0b"/><rect x="35" y="28" width="7" height="16" rx="3" fill="#f59e0b"/><ellipse cx="25.5" cy="44" rx="4.5" ry="3.5" fill="#d97706"/><ellipse cx="38.5" cy="44" rx="4.5" ry="3.5" fill="#d97706"/></svg>`,
+liver:`<svg viewBox="0 0 64 64"><path d="M16 24c0-4 4-10 16-10s16 6 16 10c0 8-4 20-8 24-2 2-4 2-8 2s-6 0-8-2c-4-4-8-16-8-24z" fill="#991b1b"/><path d="M20 22c0-2 4-6 12-6s12 4 12 6c0 6-3 14-6 18-1.5 1.5-3 1.5-6 1.5s-4.5 0-6-1.5c-3-4-6-12-6-18z" fill="#b91c1c"/></svg>`,
+olive:`<svg viewBox="0 0 64 64"><ellipse cx="32" cy="34" rx="14" ry="18" fill="#365314"/><ellipse cx="32" cy="30" rx="10" ry="12" fill="#4d7c0f"/><rect x="30" y="10" width="4" height="10" rx="2" fill="#15803d"/></svg>`
+};
+
+const SHELVES=[
+{id:"meat",title:"اللحوم والدجاج والحوت",emoji:"🥩",items:[
+{n:"الدجاج",e:"🐔"},{n:"اللحم",e:"🥩"},{n:"الكفتة",e:"🧆"},
+{n:"الحوت",e:"🐟"},{n:"السردين",e:"🐠"},{n:"القمرون",e:"🦐"},
+{n:"التون",e:"🥫"},{n:"بيبي",e:"🦃"},{n:"لحم الراس",e:"🐑"},
+{n:"الكرعين",icon:"trotters"},{n:"الكبدة",icon:"liver"},
+{n:"الصوصيص",e:"🌭"},{n:"القديد",e:"🥓"}
+]},
+{id:"veg",title:"الخضر",emoji:"🥬",items:[
+{n:"مطيشة",e:"🍅"},{n:"البصلة",e:"🧅"},{n:"البطاطا",e:"🥔"},
+{n:"خيزو",e:"🥕"},{n:"القرعة",e:"🎃"},{n:"الفلفلة",e:"🌶️"},
+{n:"الدنجال",e:"🍆"},{n:"جلبانة",e:"🟢"},
+{n:"لوبيا خضرا",icon:"greenBeans"},
+{n:"القرنبيط",e:"🥦"},{n:"سبانخ",e:"🥬"},{n:"ملوخية",e:"🌿"},
+{n:"خس",e:"🥗"},{n:"خيار",e:"🥒"},
+{n:"زيتون",icon:"olive"},{n:"حامض",e:"🍋"},
+{n:"الثومة",e:"🧄"},{n:"القزبر",e:"🌱"},{n:"معدنوس",e:"☘️"}
+]},
+{id:"grain",title:"الحبوب والبقول",emoji:"🌾",items:[
+{n:"الروز",e:"🍚"},{n:"المقرونية",e:"🍝"},{n:"الكسكس",e:"🥘"},
+{n:"الشعرية",e:"🍜"},{n:"الحمص",e:"🟡"},{n:"العدس",e:"🟤"},
+{n:"الفول",e:"🫘"},{n:"اللوبيا",icon:"whiteBeans"},
+{n:"برغل",icon:"bulgur"}
+]},
+{id:"dairy",title:"البيض والحليب",emoji:"🥚",items:[
+{n:"البيض",e:"🥚"},{n:"الفرماج",e:"🧀"},{n:"الحليب",e:"🥛"},
+{n:"الزبدة",e:"🧈"},{n:"الياغورت",e:"🫙"},{n:"طحينة",e:"🥣"}
+]},
+{id:"bread",title:"الخبز والعجين",emoji:"🍞",items:[
+{n:"خبز",e:"🍞"},{n:"خبز الطاكوس",e:"🌮"},{n:"عجينة البيتزا",e:"🍕"},
+{n:"ورقة البسطيلة",icon:"bastila"}
+]}
+];
+
+const RECIPES=[
+{name:"طاجين الدجاج بالزيتون",g:"المغرب",r:"عربي",main:"الدجاج",ing:["الدجاج","زيتون","حامض","البصلة","الثومة"]},
+{name:"طاجين اللحم بالبرقوق",g:"المغرب",r:"عربي",main:"اللحم",ing:["اللحم","البصلة","الثومة"]},
+{name:"طاجين اللحم بالبطاطا",g:"المغرب",r:"عربي",main:"اللحم",ing:["اللحم","البطاطا","مطيشة","البصلة","الثومة"]},
+{name:"طاجين الكفتة بالبيض",g:"المغرب",r:"عربي",main:"الكفتة",ing:["الكفتة","البيض","مطيشة","البصلة","القزبر"]},
+{name:"طاجين الحوت بالخضر",g:"المغرب",r:"عربي",main:"الحوت",ing:["الحوت","البطاطا","خيزو","مطيشة","الفلفلة","حامض"]},
+{name:"كسكس بالدجاج",g:"المغرب",r:"عربي",main:"الدجاج",ing:["الدجاج","الكسكس","خيزو","القرعة","جلبانة","البصلة"]},
+{name:"كسكس باللحم 7 خضاري",g:"المغرب",r:"عربي",main:"اللحم",ing:["اللحم","الكسكس","خيزو","القرعة","البطاطا","البصلة"]},
+{name:"رفيسة بالدجاج",g:"المغرب",r:"عربي",main:"الدجاج",ing:["الدجاج","البصلة","العدس"]},
+{name:"حريرة مغربية",g:"المغرب",r:"عربي",main:"الحمص",ing:["الحمص","العدس","مطيشة","البصلة","القزبر"]},
+{name:"عدس مغربي",g:"المغرب",r:"عربي",main:"العدس",ing:["العدس","مطيشة","البصلة","الثومة","القزبر"]},
+{name:"لوبيا باللحم",g:"المغرب",r:"عربي",main:"اللوبيا",ing:["اللوبيا","اللحم","مطيشة","البصلة","الثومة"]},
+{name:"زعلوك",g:"المغرب",r:"عربي",main:"الدنجال",ing:["الدنجال","مطيشة","الثومة","القزبر"]},
+{name:"شكشوكة مغربية",g:"المغرب",r:"عربي",main:"البيض",ing:["البيض","مطيشة","الفلفلة","البصلة"]},
+{name:"بيض ومطيشة",g:"المغرب",r:"عربي",main:"البيض",ing:["البيض","مطيشة","البصلة","القزبر"]},
+{name:"بسطيلة بالدجاج",g:"المغرب",r:"عربي",main:"الدجاج",ing:["الدجاج","البيض","ورقة البسطيلة","البصلة"]},
+{name:"سردين معمر",g:"المغرب",r:"عربي",main:"السردين",ing:["السردين","مطيشة","القزبر","الثومة","حامض"]},
+{name:"كفتة مشوية",g:"المغرب",r:"عربي",main:"الكفتة",ing:["الكفتة","البصلة","القزبر"]},
+{name:"الكرعين بالحمص",g:"المغرب",r:"عربي",main:"الكرعين",ing:["الكرعين","الحمص","البصلة","الثومة"]},
+{name:"لحم الراس مبخر",g:"المغرب",r:"عربي",main:"لحم الراس",ing:["لحم الراس","البصلة","القزبر","حامض"]},
+{name:"كبدة مشرملة",g:"المغرب",r:"عربي",main:"الكبدة",ing:["الكبدة","الثومة","القزبر","حامض"]},
+{name:"بيبي محمر",g:"المغرب",r:"عربي",main:"بيبي",ing:["بيبي","البطاطا","البصلة","مطيشة"]},
+{name:"صوصيص بالبيض",g:"المغرب",r:"عربي",main:"الصوصيص",ing:["الصوصيص","البيض","مطيشة"]},
+{name:"طاجين السردين",g:"المغرب",r:"عربي",main:"السردين",ing:["السردين","البطاطا","مطيشة","الفلفلة"]},
+{name:"طنجية",g:"المغرب",r:"عربي",main:"اللحم",ing:["اللحم","الثومة","حامض","البصلة"]},
+{name:"شوربة شعيرية",g:"المغرب",r:"عربي",main:"الدجاج",ing:["الدجاج","الشعرية","مطيشة","البصلة"]},
+{name:"بطاطا بالكفتة",g:"المغرب",r:"عربي",main:"الكفتة",ing:["الكفتة","البطاطا","مطيشة","البصلة"]},
+{name:"القديد بالعدس",g:"المغرب",r:"عربي",main:"القديد",ing:["القديد","العدس","مطيشة","البصلة","الثومة"]},
+
+{name:"شخشوخة",g:"المغرب العربي",r:"عربي",main:"الدجاج",ing:["الدجاج","مطيشة","الحمص","البصلة"]},
+{name:"دولمة",g:"المغرب العربي",r:"عربي",main:"اللحم",ing:["اللحم","البطاطا","الفلفلة","القرعة","مطيشة"]},
+{name:"شكشوكة تونسية",g:"المغرب العربي",r:"عربي",main:"البيض",ing:["البيض","مطيشة","الفلفلة","البصلة"]},
+{name:"لبلابي",g:"المغرب العربي",r:"عربي",main:"الحمص",ing:["الحمص","الثومة","حامض","خبز"]},
+{name:"كسكسي بالحوت",g:"المغرب العربي",r:"عربي",main:"الحوت",ing:["الحوت","الكسكس","خيزو","البطاطا","البصلة"]},
+{name:"مقرونة بالدجاج",g:"المغرب العربي",r:"عربي",main:"المقرونية",ing:["المقرونية","الدجاج","مطيشة","الفلفلة"]},
+{name:"مقرونة باللحم",g:"المغرب العربي",r:"عربي",main:"المقرونية",ing:["المقرونية","اللحم","مطيشة","الفلفلة"]},
+{name:"كامونية كبدة",g:"المغرب العربي",r:"عربي",main:"الكبدة",ing:["الكبدة","مطيشة","الفلفلة","الثومة"]},
+{name:"طاجين جلبانة",g:"المغرب العربي",r:"عربي",main:"اللحم",ing:["اللحم","جلبانة","البصلة","مطيشة"]},
+{name:"طاجين قرنبيط",g:"المغرب العربي",r:"عربي",main:"البيض",ing:["البيض","القرنبيط","البصلة","الفرماج"]},
+{name:"مرقة بطاطا بالدجاج",g:"المغرب العربي",r:"عربي",main:"الدجاج",ing:["الدجاج","البطاطا","مطيشة","البصلة"]},
+{name:"حمص بالبيض",g:"المغرب العربي",r:"عربي",main:"الحمص",ing:["الحمص","البيض","مطيشة"]},
+{name:"سلطة مشوية",g:"المغرب العربي",r:"عربي",main:"الفلفلة",ing:["الفلفلة","مطيشة","البصلة","الثومة"]},
+{name:"كسكسي بلوبيا خضرا",g:"المغرب العربي",r:"عربي",main:"الكسكس",ing:["الكسكس","لوبيا خضرا","خيزو","البصلة"]},
+{name:"قرنبيط مقلي",g:"المغرب العربي",r:"عربي",main:"القرنبيط",ing:["القرنبيط","البيض"]},
+
+{name:"كشري",g:"مصر",r:"عربي",main:"المقرونية",ing:["المقرونية","الروز","العدس","البصلة","مطيشة"]},
+{name:"ملوخية بالدجاج",g:"مصر",r:"عربي",main:"ملوخية",ing:["ملوخية","الدجاج","الثومة"]},
+{name:"فتة لحم",g:"مصر",r:"عربي",main:"اللحم",ing:["اللحم","الروز","خبز","الثومة"]},
+{name:"مسقعة",g:"مصر",r:"عربي",main:"الدنجال",ing:["الدنجال","مطيشة","الثومة","البصلة"]},
+{name:"كبدة إسكندراني",g:"مصر",r:"عربي",main:"الكبدة",ing:["الكبدة","الفلفلة","الثومة","حامض"]},
+{name:"شكشوكة مصرية",g:"مصر",r:"عربي",main:"البيض",ing:["البيض","مطيشة","الفلفلة","البصلة"]},
+{name:"أومليط بطاطا",g:"مصر",r:"عربي",main:"البيض",ing:["البيض","البطاطا","البصلة"]},
+{name:"طعمية",g:"مصر",r:"عربي",main:"الفول",ing:["الفول","البصلة","القزبر"]},
+{name:"فول بالبيض",g:"مصر",r:"عربي",main:"الفول",ing:["الفول","البيض","مطيشة"]},
+{name:"مكرونة بشاميل",g:"مصر",r:"عربي",main:"المقرونية",ing:["المقرونية","اللحم","الحليب","الزبدة","البصلة"]},
+{name:"صينية بطاطس بالدجاج",g:"مصر",r:"عربي",main:"الدجاج",ing:["الدجاج","البطاطا","مطيشة","البصلة"]},
+{name:"بيض بالسجق",g:"مصر",r:"عربي",main:"الصوصيص",ing:["الصوصيص","البيض","مطيشة"]},
+{name:"سلطة خيار بالزبادي",g:"مصر",r:"عربي",main:"خيار",ing:["خيار","الياغورت","الثومة"]},
+{name:"فلفل محشي",g:"مصر",r:"عربي",main:"الفلفلة",ing:["الفلفلة","الكفتة","الروز","مطيشة"]},
+{name:"أرز بالدجاج",g:"مصر",r:"عربي",main:"الروز",ing:["الروز","الدجاج","الحليب"]},
+
+{name:"شاورما دجاج",g:"الشام",r:"عربي",main:"الدجاج",ing:["الدجاج","البصلة","الياغورت","خبز"]},
+{name:"شاورما لحم",g:"الشام",r:"عربي",main:"اللحم",ing:["اللحم","البصلة","الياغورت","خبز"]},
+{name:"فتوش",g:"الشام",r:"عربي",main:"خس",ing:["خس","خيار","مطيشة","البصلة","حامض"]},
+{name:"تبولة",g:"الشام",r:"عربي",main:"معدنوس",ing:["معدنوس","مطيشة","البصلة","حامض"]},
+{name:"حمص بالطحينة",g:"الشام",r:"عربي",main:"الحمص",ing:["الحمص","طحينة","حامض","الثومة"]},
+{name:"فتة حمص",g:"الشام",r:"عربي",main:"الحمص",ing:["الحمص","خبز","الياغورت","الثومة"]},
+{name:"فلافل",g:"الشام",r:"عربي",main:"الحمص",ing:["الحمص","البصلة","القزبر"]},
+{name:"مقلوبة دجاج",g:"الشام",r:"عربي",main:"الدجاج",ing:["الدجاج","الروز","الدنجال","البصلة"]},
+{name:"مقلوبة لحم",g:"الشام",r:"عربي",main:"اللحم",ing:["اللحم","الروز","الدنجال","البصلة"]},
+{name:"مسخن",g:"الشام",r:"عربي",main:"الدجاج",ing:["الدجاج","البصلة","خبز"]},
+{name:"كبة",g:"الشام",r:"عربي",main:"اللحم",ing:["اللحم","برغل","البصلة"]},
+{name:"بطاطا حرة",g:"الشام",r:"عربي",main:"البطاطا",ing:["البطاطا","الثومة","القزبر"]},
+{name:"عجة",g:"الشام",r:"عربي",main:"البيض",ing:["البيض","مطيشة","البصلة","الفلفلة"]},
+{name:"صيادية",g:"الشام",r:"عربي",main:"الحوت",ing:["الحوت","الروز","البصلة"]},
+{name:"سبانخ بالحمص",g:"الشام",r:"عربي",main:"سبانخ",ing:["سبانخ","الحمص","البصلة"]},
+{name:"سبانخ باللحم",g:"الشام",r:"عربي",main:"سبانخ",ing:["سبانخ","اللحم","البصلة"]},
+
+{name:"كبسة دجاج",g:"الخليج",r:"عربي",main:"الدجاج",ing:["الدجاج","الروز","مطيشة","البصلة"]},
+{name:"كبسة لحم",g:"الخليج",r:"عربي",main:"اللحم",ing:["اللحم","الروز","مطيشة","البصلة"]},
+{name:"مجبوس دجاج",g:"الخليج",r:"عربي",main:"الدجاج",ing:["الدجاج","الروز","البطاطا","البصلة"]},
+{name:"مجبوس حوت",g:"الخليج",r:"عربي",main:"الحوت",ing:["الحوت","الروز","مطيشة","البصلة"]},
+{name:"برياني دجاج",g:"الخليج",r:"عربي",main:"الدجاج",ing:["الدجاج","الروز","البطاطا","البصلة","الياغورت"]},
+{name:"برياني لحم",g:"الخليج",r:"عربي",main:"اللحم",ing:["اللحم","الروز","البطاطا","البصلة","الياغورت"]},
+{name:"تشريب لحم",g:"الخليج",r:"عربي",main:"اللحم",ing:["اللحم","خبز","مطيشة","البصلة"]},
+{name:"تشريب دجاج",g:"الخليج",r:"عربي",main:"الدجاج",ing:["الدجاج","خبز","مطيشة","البصلة"]},
+{name:"بيض وطماطم",g:"الخليج",r:"عربي",main:"البيض",ing:["البيض","مطيشة","البصلة"]},
+{name:"رز بالقمرون",g:"الخليج",r:"عربي",main:"القمرون",ing:["القمرون","الروز","البصلة","مطيشة"]},
+
+{name:"بيتزا مارغريتا",g:"عالمي",r:"عالمي",main:"عجينة البيتزا",ing:["عجينة البيتزا","مطيشة","الفرماج"]},
+{name:"بيتزا بالتون",g:"عالمي",r:"عالمي",main:"عجينة البيتزا",ing:["عجينة البيتزا","التون","مطيشة","الفرماج"]},
+{name:"بيتزا بالدجاج",g:"عالمي",r:"عالمي",main:"عجينة البيتزا",ing:["عجينة البيتزا","الدجاج","مطيشة","الفرماج"]},
+{name:"سباغيتي بولونيز",g:"عالمي",r:"عالمي",main:"المقرونية",ing:["المقرونية","اللحم","مطيشة","البصلة"]},
+{name:"باستا بالدجاج",g:"عالمي",r:"عالمي",main:"المقرونية",ing:["المقرونية","الدجاج","الفرماج","الثومة"]},
+{name:"طاكوس دجاج",g:"عالمي",r:"عالمي",main:"خبز الطاكوس",ing:["خبز الطاكوس","الدجاج","البطاطا","الفرماج","البصلة"]},
+{name:"طاكوس كفتة",g:"عالمي",r:"عالمي",main:"خبز الطاكوس",ing:["خبز الطاكوس","الكفتة","البطاطا","الفرماج"]},
+{name:"طاكوس ميكست",g:"عالمي",r:"عالمي",main:"خبز الطاكوس",ing:["خبز الطاكوس","الدجاج","الكفتة","البطاطا","الفرماج"]},
+{name:"برغر كفتة",g:"عالمي",r:"عالمي",main:"الكفتة",ing:["الكفتة","خبز","مطيشة","البصلة","الفرماج"]},
+{name:"هوت دوغ",g:"عالمي",r:"عالمي",main:"الصوصيص",ing:["الصوصيص","خبز","مطيشة"]},
+{name:"أومليط بالجبن",g:"عالمي",r:"عالمي",main:"البيض",ing:["البيض","الفرماج","البصلة"]},
+{name:"أومليط بالخضر",g:"عالمي",r:"عالمي",main:"البيض",ing:["البيض","مطيشة","الفلفلة","البصلة"]},
+{name:"كريب بالبيض",g:"عالمي",r:"عالمي",main:"البيض",ing:["البيض","الحليب","الفرماج"]},
+{name:"أرز مقلي",g:"عالمي",r:"عالمي",main:"الروز",ing:["الروز","الدجاج","البيض","البصلة"]},
+{name:"سلطة تونة",g:"عالمي",r:"عالمي",main:"التون",ing:["التون","مطيشة","خيار","البصلة"]},
+{name:"غراتان بطاطا",g:"عالمي",r:"عالمي",main:"البطاطا",ing:["البطاطا","الدجاج","الفرماج","الحليب"]},
+{name:"غراتان قرنبيط",g:"عالمي",r:"عالمي",main:"القرنبيط",ing:["القرنبيط","الفرماج","الحليب"]},
+{name:"سندويتش دجاج",g:"عالمي",r:"عالمي",main:"الدجاج",ing:["الدجاج","خبز","مطيشة","خس"]},
+{name:"سندويتش بيض",g:"عالمي",r:"عالمي",main:"البيض",ing:["البيض","خبز","مطيشة"]},
+{name:"سندويتش كبدة",g:"عالمي",r:"عالمي",main:"الكبدة",ing:["الكبدة","خبز","مطيشة"]},
+{name:"سلطة مطيشة وخيار",g:"عالمي",r:"عالمي",main:"مطيشة",ing:["مطيشة","خيار","البصلة"]},
+{name:"بيض بالطماطم",g:"عالمي",r:"عالمي",main:"البيض",ing:["البيض","مطيشة","الثومة"]},
+{name:"بطاطا مع صوصيص",g:"عالمي",r:"عالمي",main:"البطاطا",ing:["البطاطا","الصوصيص"]},
+{name:"دجاج مشوي بالحامض",g:"عالمي",r:"عالمي",main:"الدجاج",ing:["الدجاج","حامض","الثومة"]},
+];
+
+// STATE
+const stock={};const iconData={};
+SHELVES.forEach(s=>s.items.forEach(i=>{stock[i.n]=0;iconData[i.n]=i.icon?{t:"svg",k:i.icon}:{t:"e",v:i.e}}));
+const openShelves=new Set();
+function sel(){return Object.keys(stock).filter(k=>stock[k]>0)}
+function getIcon(n,sz){const d=iconData[n];if(!d)return"📦";if(d.t==="e")return`<span style="font-size:${sz||30}px">${d.v}</span>`;return`<span style="display:inline-flex;width:${sz||30}px;height:${sz||30}px">${SVG[d.k]||"📦"}</span>`}
+function sIcon(n){return getIcon(n,16)}
+
+// SAVE & LOAD
+function save(){try{localStorage.setItem("fridge-stock",JSON.stringify(stock))}catch(e){}}
+function load(){try{const d=JSON.parse(localStorage.getItem("fridge-stock"));if(d)Object.keys(d).forEach(k=>{if(k in stock)stock[k]=d[k]})}catch(e){}}
+
+// DARK MODE
+let dark=false;
+function toggleTheme(){dark=!dark;document.documentElement.setAttribute("data-theme",dark?"dark":"");document.getElementById("theme-btn").innerHTML=dark?"☀️ نهاري":"🌙 ليلي";try{localStorage.setItem("fridge-dark",dark)}catch(e){}}
+function loadTheme(){try{const v=localStorage.getItem("fridge-dark");if(v==="true"){dark=true;document.documentElement.setAttribute("data-theme","dark");document.getElementById("theme-btn").innerHTML="☀️ نهاري"}}catch(e){}}
+
+// INSTALL BANNER
+function checkInstall(){const isStandalone=window.navigator.standalone===true;if(!isStandalone&&/iPhone|iPad/.test(navigator.userAgent)){document.getElementById("install-banner").style.display="block"}}
+
+// RENDER
+function renderChips(){const box=document.getElementById("chips");const s=sel();if(!s.length){box.innerHTML=`<span class="chips-empty">الثلاجة خاوية 👇</span>`;return}box.innerHTML=s.map(n=>`<span class="chip">${sIcon(n)} ${n} <span class="chip-qty">${stock[n]}</span><span class="chip-x" onclick="setQ('${n}',0)">✕</span></span>`).join("")}
+
+function render(){const q=document.getElementById("search").value.trim();const box=document.getElementById("shelves");box.innerHTML="";
+SHELVES.forEach(shelf=>{const vis=shelf.items.filter(i=>i.n.includes(q));if(!vis.length)return;
+const isOpen=openShelves.has(shelf.id)||(q.length>0);const ac=vis.filter(i=>stock[i.n]>0).length;
+let h=`<div class="shelf${isOpen?" open":""}"><div class="shelf-header" onclick="toggleShelf('${shelf.id}')"><span style="font-size:24px">${shelf.emoji}</span><span>${shelf.title}</span>${ac?`<span class="count">${ac}</span>`:""}<span class="arrow">▼</span></div><div class="shelf-body"><div class="ing-grid">`;
+vis.forEach(item=>{const qty=stock[item.n]||0;const act=qty>0;
+h+=`<div class="ing-card${act?" active":""}">${act?`<span class="cbadge">✓</span>`:""}<div class="ic">${getIcon(item.n,30)}</div><div class="nm">${item.n}</div><div class="qc"><button class="qb qb-m" onclick="chQ('${item.n}',-1)">−</button><div class="qd">${qty}</div><button class="qb qb-p" onclick="chQ('${item.n}',1)">+</button></div></div>`});
+h+=`</div></div></div>`;box.innerHTML+=h});renderChips()}
+
+function toggleShelf(id){if(openShelves.has(id))openShelves.delete(id);else openShelves.add(id);render()}
+function chQ(n,d){stock[n]=Math.max(0,(stock[n]||0)+d);save();render();showRecipes()}
+function setQ(n,v){stock[n]=Math.max(0,v);save();render();showRecipes()}
+function clearAll(){Object.keys(stock).forEach(k=>stock[k]=0);save();render();showRecipes()}
+
+function barCol(m){if(m===100)return"linear-gradient(90deg,#22c55e,#16a34a)";if(m>=60)return"linear-gradient(90deg,#eab308,#f97316)";return"linear-gradient(90deg,#ef4444,#dc2626)"}
+
+function showRecipes(){const s=new Set(sel());const f=document.getElementById("filter").value;const grid=document.getElementById("rgrid");const info=document.getElementById("rinfo");
+if(!s.size){info.innerHTML="ℹ️ زيد مكونات باش يبانو الأطباق";grid.innerHTML=`<div class="empty-s"><span class="big">🍳</span>دخل المكونات<br><strong>🐔 🥚 🍅 🥩</strong></div>`;return}
+const res=RECIPES.filter(r=>s.has(r.main)).filter(r=>{if(f==="all")return true;if(f==="عربي")return r.r==="عربي";return r.g===f}).map(r=>{const has=r.ing.filter(x=>s.has(x)),miss=r.ing.filter(x=>!s.has(x));return{...r,has,miss,pct:Math.round(has.length/r.ing.length*100),idx:RECIPES.indexOf(r)}}).sort((a,b)=>{if(!a.miss.length&&b.miss.length)return-1;if(!b.miss.length&&a.miss.length)return 1;return b.pct-a.pct||a.miss.length-b.miss.length});
+if(!res.length){info.innerHTML="😕 ما لقينا حتى طبق. بدل الفلتر أو زيد مكونات";grid.innerHTML=`<div class="empty-s"><span class="big">🔍</span>زيد مكون أساسي<br><strong>🐔 🥩 🥚 🐟</strong></div>`;return}
+const rc=res.filter(r=>!r.miss.length).length;
+info.innerHTML=`✅ <strong>${res.length}</strong> طبق | <strong style="color:var(--green)">${rc}</strong> جاهزين 🔥`;
+grid.innerHTML=res.map(r=>{const rdy=!r.miss.length;return`<div class="rcard"><div class="rcard-name">${r.name}</div><div class="rbadges"><span class="rb rb-b">📍${r.g}</span><span class="rb rb-g">${sIcon(r.main)} ${r.main}</span><span class="rb ${r.pct===100?'rb-g':r.pct>=60?'rb-y':'rb-r'}">${r.pct}%</span></div><div class="mpct" style="color:${rdy?'var(--green2)':r.pct>=60?'var(--yellow2)':'var(--red2)'}">${rdy?"✅ جاهزة!":"🔎 "+r.pct+"%"}</div><div class="bar"><div class="bfill" style="width:${r.pct}%;background:${barCol(r.pct)}"></div></div><div class="ilist"><div class="ihas">✅ ${r.has.map(x=>sIcon(x)+" "+x).join("، ")||"—"}</div><div class="imiss">❌ ${r.miss.map(x=>sIcon(x)+" "+x).join("، ")||"حتى حاجة ✨"}</div></div><button class="ckbtn ${rdy?'rdy':'nrdy'}" ${rdy?`onclick="cook(${r.idx})"`:"disabled"}>${rdy?'🍽️ طيبت - نقص المقادير':'🔒 كمّل المقادير'}</button></div>`}).join("")}
+
+function cook(idx){const r=RECIPES[idx];const miss=r.ing.filter(x=>stock[x]<1);if(miss.length){alert("ناقص: "+miss.join("، "));return}r.ing.forEach(x=>{stock[x]=Math.max(0,stock[x]-1)});save();render();showRecipes();alert(`✅ بصحتك! "${r.name}"\nالمقادير تنقصو من الثلاجة.`)}
+
+// INIT
+load();loadTheme();render();showRecipes();checkInstall();
+</script>
+</body>
+</html>
